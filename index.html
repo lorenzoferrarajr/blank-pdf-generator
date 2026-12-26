@@ -96,8 +96,12 @@
           <label for="start" data-t="startAt"></label>
           <input id="start" name="start" type="number" min="0" max="9999" step="1" inputmode="numeric">
         </div>
-        <label class="check wide"><input type="checkbox" name="skipFirst"> <span data-t="skipFirst"></span></label>
       </div>
+    </div>
+
+    <div>
+      <label class="check"><input type="checkbox" name="cover" aria-describedby="cover-hint"> <span data-t="addCover"></span></label>
+      <p id="cover-hint" class="hint" data-t="coverHint"></p>
     </div>
 
     <div>

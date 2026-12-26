@@ -66,7 +66,7 @@ function buildPage({ w, h, template, spacing, margin, color, thickness }) {
 
 // Where the page number goes. Outer corners alternate for double-sided
 // printing: the first sheet side is a right-hand page. `sheetSide` is the
-// position in the whole PDF, index pages included.
+// position in the whole PDF, cover and index included.
 function pageNumber({ w, h, margin, position }, number, sheetSide) {
   const text = String(number);
   const edge = Math.max(margin / 2, 6);
@@ -80,25 +80,26 @@ function pageNumber({ w, h, margin, position }, number, sheetSide) {
 
 // The whole PDF as a list of pages: { shapes, numbers, links }. Links are
 // tappable areas { x, y, w, h, page }, where page is a position in the list.
-// `numbers`: print page numbers; `skipFirst`: hide the first one (it still
-// counts); `index`: put index pages in front.
+// `numbers`: print page numbers; `cover`: start with a blank page; `index`: put
+// index pages before the others. Cover and index are not counted or numbered.
 function buildDocument(options) {
-  const { w, h, pages, start, numbers, skipFirst, index } = options;
+  const { w, h, pages, start, numbers, cover, index } = options;
   const margin = effectiveMargin(options.template, options.margin);
   const shapes = buildPage({ ...options, margin });
   const rows = indexRows(options);
   const indexPages = index ? Math.ceil(pages / rows) : 0;
+  const indexStart = cover ? 1 : 0;
+  const pagesStart = indexStart + indexPages;
 
-  const list = [];
-  for (let i = 0; i < indexPages; i++) list.push(buildIndexPage(options, i, rows, indexPages));
+  const list = cover ? [{ shapes: [], numbers: [], links: [] }] : [];
+  for (let i = 0; i < indexPages; i++) list.push(buildIndexPage(options, i, rows, pagesStart));
   for (let i = 0; i < pages; i++) {
-    const number = pageNumber({ ...options, margin }, start + i, indexPages + i);
-    const visible = numbers && !(skipFirst && i === 0);
+    const number = pageNumber({ ...options, margin }, start + i, pagesStart + i);
     list.push({
       shapes,
-      numbers: visible ? [number] : [],
-      // The link stays in place even where the number is hidden.
-      links: index ? [{ ...tapArea(number, w, h), page: Math.floor(i / rows) }] : [],
+      numbers: numbers ? [number] : [],
+      // The link stays in place even when numbers are turned off.
+      links: index ? [{ ...tapArea(number, w, h), page: indexStart + Math.floor(i / rows) }] : [],
     });
   }
   return { w, h, indexPages, pages: list };
@@ -124,7 +125,7 @@ function indexRows({ h, margin }) {
   return Math.floor((h - 2 * indexMargin(margin)) / INDEX_ROW + 1e-6);
 }
 
-function buildIndexPage({ w, margin, color, thickness, pages, start }, indexPage, rows, indexPages) {
+function buildIndexPage({ w, margin, color, thickness, pages, start }, indexPage, rows, pagesStart) {
   const m = indexMargin(margin);
   const numberRight = m + numberWidth(String(start + pages - 1));
   const lineLeft = numberRight + 3;
@@ -136,7 +137,7 @@ function buildIndexPage({ w, margin, color, thickness, pages, start }, indexPage
       type: 'line', x1: lineLeft, y1: y, x2: w - m, y2: y, width: THICKNESS[thickness], color: COLORS[color],
     });
     page.numbers.push({ text: String(start + i), x: numberRight, y: y - 2.2, align: 'right' });
-    page.links.push({ x: m - 4, y: y - INDEX_ROW, w: lineLeft - m + 4, h: INDEX_ROW, page: indexPages + i });
+    page.links.push({ x: m - 4, y: y - INDEX_ROW, w: lineLeft - m + 4, h: INDEX_ROW, page: pagesStart + i });
   }
   return page;
 }

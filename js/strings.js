@@ -29,7 +29,8 @@ const STRINGS = {
     'bottom-outer': 'Bottom outer corner',
     'top-outer': 'Top outer corner',
     startAt: 'Start at',
-    skipFirst: 'Skip page number for first page',
+    addCover: 'Add cover page',
+    coverHint: 'A blank first page, not counted or numbered.',
     addIndex: 'Add index pages',
     indexHint: 'One line per page to write on. Its number links to the page, and each page links back.',
     generate: 'Generate PDF',
@@ -37,7 +38,8 @@ const STRINGS = {
     prev: 'Previous page',
     next: 'Next page',
     pageOf: (n, total) => `Page ${n} of ${total}`,
-    summary: (n, index, size, paper) => `${n} ${n === 1 ? 'page' : 'pages'}`
+    summary: (n, cover, index, size, paper) => `${n} ${n === 1 ? 'page' : 'pages'}`
+      + (cover ? ' + cover' : '')
       + (index ? ` + ${index} index` : '') + `, ${size}, ${paper}`,
     downloaded: (name) => `Downloaded ${name}`,
     customSpacing: 'Custom value in millimeters',
