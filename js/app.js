@@ -3,7 +3,7 @@
   const DEFAULTS = {
     template: 'squares', size: 'a4', orientation: 'portrait', pages: 20,
     margin: 0, color: 'gray', thickness: 'medium',
-    numbers: false, position: 'bottom-center', start: 1, spacing: {},
+    numbers: false, position: 'bottom-center', start: 1, skipFirst: false, spacing: {},
   };
 
   const $ = (id) => document.getElementById(id);
@@ -35,6 +35,7 @@
     oneOf('thickness', Object.keys(THICKNESS));
     oneOf('position', ['bottom-center', 'bottom-outer', 'top-outer']);
     s.numbers = s.numbers === true;
+    s.skipFirst = s.skipFirst === true;
     s.pages = wholeNumber(s.pages, 1, MAX_PAGES) ?? DEFAULTS.pages;
     s.start = wholeNumber(s.start, 0, 9999) ?? DEFAULTS.start;
     const spacing = {};
@@ -73,7 +74,10 @@
         color: state.color, thickness: state.thickness,
       }),
       numberFor: state.numbers
-        ? (i) => pageNumber({ w, h, margin, position: state.position, start: state.start }, i)
+        // A skipped first page still counts: the second page shows start + 1.
+        ? (i) => (i === 0 && state.skipFirst
+          ? null
+          : pageNumber({ w, h, margin, position: state.position, start: state.start }, i))
         : null,
     };
   }
@@ -171,6 +175,7 @@
     form.elements.pages.value = state.pages;
     form.elements.start.value = state.start;
     form.elements.numbers.checked = state.numbers;
+    form.elements.skipFirst.checked = state.skipFirst;
     fillSpacing();
   }
 
@@ -232,7 +237,7 @@
         markPreset();
       } else if (n !== null) state[el.name] = n;
       else if (commit) el.value = state[el.name];
-    } else if (el.name === 'numbers') state.numbers = el.checked;
+    } else if (el.type === 'checkbox') state[el.name] = el.checked;
     else if (el.name === 'margin') state.margin = Number(el.value);
     else state[el.name] = el.value;
     if (el.name === 'template') fillSpacing();

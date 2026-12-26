@@ -29,6 +29,7 @@ const STRINGS = {
     'bottom-outer': 'Bottom outer corner',
     'top-outer': 'Top outer corner',
     startAt: 'Start at',
+    skipFirst: 'Skip page number for first page',
     generate: 'Generate PDF',
     printHint: 'Print at 100% (actual size) to keep the measurements exact.',
     prev: 'Previous page',
