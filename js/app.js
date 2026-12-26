@@ -102,7 +102,7 @@
       const left = { left: number.x, center: number.x - width / 2, right: number.x - width }[number.align];
       ctx.fillStyle = '#fff';
       ctx.fillRect(left - 1, number.y - 2, width + 2, 4);
-      ctx.fillStyle = '#595959';
+      ctx.fillStyle = number.color;
       ctx.font = `${NUMBER_SIZE / PT_PER_MM}px Helvetica, Arial, sans-serif`;
       ctx.fillText(number.text, left, number.y + 1.15);
     }
@@ -113,7 +113,17 @@
     const page = { w, h, ...pages[previewIndex] };
     const room = stage.getBoundingClientRect();
     const width = Math.floor(Math.min(room.width, (room.height * page.w) / page.h));
-    if (width > 0) paint(canvas, page, width);
+    if (width <= 0) return;
+    paint(canvas, page, width);
+    const percent = (value, whole) => `${(value / whole) * 100}%`;
+    $('links').replaceChildren(...page.links.map((link) => {
+      const button = Object.assign(document.createElement('button'), { type: 'button', title: T.goTo(link.page + 1) });
+      button.dataset.page = link.page;
+      Object.assign(button.style, {
+        left: percent(link.x, w), top: percent(link.y, h), width: percent(link.w, w), height: percent(link.h, h),
+      });
+      return button;
+    }));
   }
 
   function drawThumbnails() {
@@ -285,5 +295,13 @@
   });
   $('prev').addEventListener('click', () => { previewIndex--; refresh(); });
   $('next').addEventListener('click', () => { previewIndex++; refresh(); });
+  $('links').addEventListener('click', (event) => {
+    if (!event.target.dataset.page) return;
+    const from = previewIndex;
+    previewIndex = Number(event.target.dataset.page);
+    refresh();
+    // Keep keyboard focus on the link that leads back.
+    $('links').querySelector(`[data-page="${from}"]`)?.focus();
+  });
   new ResizeObserver(drawPreview).observe(stage);
 })();

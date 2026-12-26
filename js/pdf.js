@@ -36,13 +36,13 @@ function createPdf({ w, h, pages }) {
     return out.join('\n');
   }
 
-  function drawNumber({ text, x, y, align }) {
+  function drawNumber({ text, x, y, align, color }) {
     const width = numberWidth(text);
     const left = align === 'center' ? x - width / 2 : align === 'right' ? x - width : x;
     // White patch, so the number stays readable on top of a grid.
     return [
       `1 1 1 rg ${X(left - 1)} ${Y(y + 2)} ${pt(width + 2)} ${pt(4)} re f`,
-      `BT 0.35 0.35 0.35 rg /F1 ${NUMBER_SIZE} Tf ${X(left)} ${Y(y + 1.15)} Td (${text}) Tj ET`,
+      `BT ${rgb(color)} rg /F1 ${NUMBER_SIZE} Tf ${X(left)} ${Y(y + 1.15)} Td (${text}) Tj ET`,
     ].join('\n');
   }
 

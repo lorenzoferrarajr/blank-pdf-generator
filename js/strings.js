@@ -37,6 +37,7 @@ const STRINGS = {
     printHint: 'Print at 100% (actual size) to keep the measurements exact.',
     prev: 'Previous page',
     next: 'Next page',
+    goTo: (n) => `Go to page ${n} of the PDF`,
     pageOf: (n, total) => `Page ${n} of ${total}`,
     summary: (n, cover, index, size, paper) => `${n} ${n === 1 ? 'page' : 'pages'}`
       + (cover ? ' + cover' : '')

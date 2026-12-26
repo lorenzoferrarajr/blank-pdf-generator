@@ -157,12 +157,18 @@ main {
   color: #fff;
 }
 #stage { flex: 1; min-height: 0; position: relative; }
-#preview {
+#sheet {
   position: absolute;
   inset: 0;
   margin: auto;
+  width: fit-content;
+  height: fit-content;
   box-shadow: 0 2px 4px rgb(0 0 0 / .25), 0 14px 34px rgb(0 0 0 / .28);
 }
+#preview { display: block; }
+#links button { position: absolute; min-height: 0; padding: 0; border: 0; border-radius: 3px; background: transparent; }
+#links button:hover { background: rgb(31 95 191 / .16); }
+
 .pager { display: flex; align-items: center; justify-content: center; gap: 14px; font-variant-numeric: tabular-nums; }
 .pager button { width: 40px; color: inherit; padding: 0; background: transparent; border-color: rgb(255 255 255 / .4); }
 .pager button:hover:not(:disabled) { border-color: #fff; }

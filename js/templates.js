@@ -14,6 +14,8 @@ const SIZES = {
 
 const COLORS = { gray: '#b5b5b5', blue: '#8fb0d8', black: '#000000' };
 const RED = '#d6453d';
+const NUMBER_COLOR = '#595959';
+const LINK_COLOR = '#1f5fbf'; // page numbers that can be tapped
 const THICKNESS = { fine: 0.1, medium: 0.2, bold: 0.35 };
 
 const MAX_PAGES = 500;
@@ -78,7 +80,8 @@ function pageNumber({ w, h, margin, position }, number, sheetSide) {
     : { text, x: side, y, align: 'left' };
 }
 
-// The whole PDF as a list of pages: { shapes, numbers, links }. Links are
+// The whole PDF as a list of pages: { shapes, numbers, links }. Numbers are
+// { text, x, y, align, color }. Links are
 // tappable areas { x, y, w, h, page }, where page is a position in the list.
 // `numbers`: print page numbers; `cover`: start with a blank page; `index`: put
 // index pages before the others. Cover and index are not counted or numbered.
@@ -97,7 +100,7 @@ function buildDocument(options) {
     const number = pageNumber({ ...options, margin }, start + i, pagesStart + i);
     list.push({
       shapes,
-      numbers: numbers ? [number] : [],
+      numbers: numbers ? [{ ...number, color: index ? LINK_COLOR : NUMBER_COLOR }] : [],
       // The link stays in place even when numbers are turned off.
       links: index ? [{ ...tapArea(number, w, h), page: indexStart + Math.floor(i / rows) }] : [],
     });
@@ -136,7 +139,7 @@ function buildIndexPage({ w, margin, color, thickness, pages, start }, indexPage
     page.shapes.push({
       type: 'line', x1: lineLeft, y1: y, x2: w - m, y2: y, width: THICKNESS[thickness], color: COLORS[color],
     });
-    page.numbers.push({ text: String(start + i), x: numberRight, y: y - 2.2, align: 'right' });
+    page.numbers.push({ text: String(start + i), x: numberRight, y: y - 2.2, align: 'right', color: LINK_COLOR });
     page.links.push({ x: m - 4, y: y - INDEX_ROW, w: lineLeft - m + 4, h: INDEX_ROW, page: pagesStart + i });
   }
   return page;
