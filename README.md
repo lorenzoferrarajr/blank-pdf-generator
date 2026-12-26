@@ -1,0 +1,28 @@
+# Blank PDF generator
+
+Creates printable blank, squared, lined, dotted and other papers as PDF, right in the browser. No server, no dependencies, no build step.
+
+## Use
+
+Open `index.html` in a browser, or host the folder on any static web server.
+
+**Print at 100% ("Actual size")**, not "Fit to page", so that 5 mm squares really measure 5 mm. Most home printers cannot print to the very edge of the sheet: choose a margin if the cut-off lines bother you.
+
+## Papers
+
+- **Everyday:** blank, squares, lines, dots, with adjustable spacing
+- **Italian school:** Rigo A (1st and 2nd grade), Rigo B (3rd), Rigo C (4th and 5th)
+- **Special:** isometric, graph paper, Cornell notes, music staves, checklist
+
+The Italian rulings repeat gaps of 7-5-7 mm (A), 7-3-7 mm (B) and 7 mm (C). They were measured from published samples of the rulings; there seems to be no public official specification and brands differ slightly. To change them, edit the `drawRigo` calls in `js/templates.js`.
+
+## Code
+
+| File | Contents |
+|---|---|
+| `js/strings.js` | All the text, ready for translation |
+| `js/templates.js` | Page sizes and the geometry of each paper, in millimeters |
+| `js/pdf.js` | Small PDF writer |
+| `js/app.js` | Form, preview, download |
+
+To add a paper, add an entry to `TEMPLATES` with a `draw` function, and its name in `js/strings.js`. The preview and the PDF both pick it up.

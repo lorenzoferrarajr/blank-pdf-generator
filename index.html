@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blank PDF generator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f5a45'/%3E%3Cpath d='M4 3h8v10H4z' fill='%23fff'/%3E%3Cpath d='M4 6h8M4 8h8M4 10h8' stroke='%238fb0d8' stroke-width='.7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Text comes from js/strings.js through the data-t attributes. -->
+  <form id="form" novalidate>
+    <header>
+      <h1 data-t="title"></h1>
+      <p data-t="intro"></p>
+    </header>
+
+    <fieldset>
+      <legend data-t="paper"></legend>
+      <div id="templates"></div>
+      <div id="spacing-row" class="row">
+        <label id="spacing-label" for="spacing"></label>
+        <div class="spacing">
+          <div id="spacing-presets" class="presets" role="group" aria-labelledby="spacing-label"></div>
+          <span class="unit"><input id="spacing" type="number" step="any" inputmode="decimal" data-t-label="customSpacing"> mm</span>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend data-t="size"></legend>
+      <div class="segments">
+        <label><input type="radio" name="size" value="a4"><span>A4</span></label>
+        <label><input type="radio" name="size" value="a5"><span>A5</span></label>
+        <label><input type="radio" name="size" value="letter"><span>Letter</span></label>
+        <label><input type="radio" name="size" value="half-letter"><span>Half Letter</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend data-t="orientation"></legend>
+      <div class="segments">
+        <label><input type="radio" name="orientation" value="portrait"><span data-t="portrait"></span></label>
+        <label><input type="radio" name="orientation" value="landscape"><span data-t="landscape"></span></label>
+      </div>
+    </fieldset>
+
+    <div class="pair">
+      <div class="field">
+        <label for="pages" data-t="pages"></label>
+        <input id="pages" name="pages" type="number" min="1" max="500" step="1" inputmode="numeric" aria-describedby="pages-hint">
+        <small id="pages-hint" data-t="pagesHint"></small>
+      </div>
+      <div class="field">
+        <label for="margin" data-t="margin"></label>
+        <select id="margin" name="margin">
+          <option value="0" data-t="marginNone"></option>
+          <option value="5">5 mm</option>
+          <option value="10">10 mm</option>
+          <option value="15">15 mm</option>
+          <option value="20">20 mm</option>
+        </select>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend data-t="lineColor"></legend>
+      <div class="segments">
+        <label><input type="radio" name="color" value="gray"><span><i style="background:#b5b5b5"></i><b data-t="gray"></b></span></label>
+        <label><input type="radio" name="color" value="blue"><span><i style="background:#8fb0d8"></i><b data-t="blue"></b></span></label>
+        <label><input type="radio" name="color" value="black"><span><i style="background:#000"></i><b data-t="black"></b></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend data-t="thickness"></legend>
+      <div class="segments">
+        <label><input type="radio" name="thickness" value="fine"><span data-t="fine"></span></label>
+        <label><input type="radio" name="thickness" value="medium"><span data-t="medium"></span></label>
+        <label><input type="radio" name="thickness" value="bold"><span data-t="bold"></span></label>
+      </div>
+    </fieldset>
+
+    <div>
+      <label class="check"><input type="checkbox" name="numbers"> <span data-t="pageNumbers"></span></label>
+      <div id="number-options" class="pair" hidden>
+        <div class="field">
+          <label for="position" data-t="position"></label>
+          <select id="position" name="position">
+            <option value="bottom-center" data-t="bottom-center"></option>
+            <option value="bottom-outer" data-t="bottom-outer"></option>
+            <option value="top-outer" data-t="top-outer"></option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="start" data-t="startAt"></label>
+          <input id="start" name="start" type="number" min="0" max="9999" step="1" inputmode="numeric">
+        </div>
+      </div>
+    </div>
+
+    <p class="hint" data-t="printHint"></p>
+
+    <footer>
+      <div>
+        <p id="summary"></p>
+        <p id="status" role="status"></p>
+      </div>
+      <button type="submit" class="primary" data-t="generate"></button>
+    </footer>
+  </form>
+
+  <main>
+    <div id="stage"><canvas id="preview" aria-hidden="true"></canvas></div>
+    <div class="pager">
+      <button type="button" id="prev" data-t-label="prev">&#8592;</button>
+      <span id="page-of"></span>
+      <button type="button" id="next" data-t-label="next">&#8594;</button>
+    </div>
+  </main>
+
+  <script src="js/strings.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
