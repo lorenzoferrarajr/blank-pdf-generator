@@ -3,7 +3,7 @@
   const DEFAULTS = {
     template: 'squares', size: 'a4', orientation: 'portrait', pages: 20,
     margin: 0, color: 'gray', thickness: 'medium',
-    numbers: false, position: 'bottom-center', start: 1, skipFirst: false, spacing: {},
+    numbers: false, position: 'bottom-center', start: 1, skipFirst: false, index: false, spacing: {},
   };
 
   const $ = (id) => document.getElementById(id);
@@ -36,6 +36,7 @@
     oneOf('position', ['bottom-center', 'bottom-outer', 'top-outer']);
     s.numbers = s.numbers === true;
     s.skipFirst = s.skipFirst === true;
+    s.index = s.index === true;
     s.pages = wholeNumber(s.pages, 1, MAX_PAGES) ?? DEFAULTS.pages;
     s.start = wholeNumber(s.start, 0, 9999) ?? DEFAULTS.start;
     const spacing = {};
@@ -66,25 +67,12 @@
 
   function describe() {
     const [w, h] = pageSize(state.size, state.orientation);
-    const margin = effectiveMargin(state.template, state.margin);
-    return {
-      w, h,
-      shapes: buildPage({
-        w, h, margin, template: state.template, spacing: state.spacing[state.template],
-        color: state.color, thickness: state.thickness,
-      }),
-      numberFor: state.numbers
-        // A skipped first page still counts: the second page shows start + 1.
-        ? (i) => (i === 0 && state.skipFirst
-          ? null
-          : pageNumber({ w, h, margin, position: state.position, start: state.start }, i))
-        : null,
-    };
+    return buildDocument({ ...state, w, h, spacing: state.spacing[state.template] });
   }
 
   // ---------- Drawing on canvas ----------
 
-  function paint(target, page, cssWidth, number) {
+  function paint(target, page, cssWidth) {
     const ratio = window.devicePixelRatio || 1;
     const scale = (cssWidth * ratio) / page.w;
     target.width = Math.round(page.w * scale);
@@ -109,7 +97,7 @@
         ctx.stroke();
       }
     }
-    if (number) {
+    for (const number of page.numbers) {
       const width = numberWidth(number.text);
       const left = { left: number.x, center: number.x - width / 2, right: number.x - width }[number.align];
       ctx.fillStyle = '#fff';
@@ -121,10 +109,11 @@
   }
 
   function drawPreview() {
-    const page = describe();
+    const { w, h, pages } = describe();
+    const page = { w, h, ...pages[previewIndex] };
     const room = stage.getBoundingClientRect();
     const width = Math.floor(Math.min(room.width, (room.height * page.w) / page.h));
-    if (width > 0) paint(canvas, page, width, page.numberFor?.(previewIndex));
+    if (width > 0) paint(canvas, page, width);
   }
 
   function drawThumbnails() {
@@ -135,7 +124,7 @@
         w, h, template: id, spacing: t.spacing?.value,
         margin: t.minMargin ? 5 : 0, color: 'blue', thickness: 'medium',
       });
-      paint(form.querySelector(`[data-thumb="${id}"]`), { w, h, shapes }, 92);
+      paint(form.querySelector(`[data-thumb="${id}"]`), { w, h, shapes, numbers: [] }, 92);
     }
   }
 
@@ -176,6 +165,7 @@
     form.elements.start.value = state.start;
     form.elements.numbers.checked = state.numbers;
     form.elements.skipFirst.checked = state.skipFirst;
+    form.elements.index.checked = state.index;
     fillSpacing();
   }
 
@@ -200,14 +190,15 @@
   }
 
   function refresh() {
-    previewIndex = Math.min(previewIndex, state.pages - 1);
+    const { pages, indexPages } = describe();
+    previewIndex = Math.min(previewIndex, pages.length - 1);
     $('number-options').hidden = !state.numbers;
-    $('page-of').textContent = T.pageOf(previewIndex + 1, state.pages);
+    $('page-of').textContent = T.pageOf(previewIndex + 1, pages.length);
     $('prev').disabled = previewIndex === 0;
-    $('next').disabled = previewIndex === state.pages - 1;
+    $('next').disabled = previewIndex === pages.length - 1;
     const mm = state.spacing[state.template];
     const paper = T.templates[state.template].name + (mm ? ` ${mm} mm` : '');
-    $('summary').textContent = T.summary(state.pages, T.sizes[state.size], paper);
+    $('summary').textContent = T.summary(state.pages, indexPages, T.sizes[state.size], paper);
     drawPreview();
     save();
   }
@@ -241,6 +232,11 @@
     else if (el.name === 'margin') state.margin = Number(el.value);
     else state[el.name] = el.value;
     if (el.name === 'template') fillSpacing();
+    if (el.name === 'index') {
+      previewIndex = 0;
+      // On paper an index is no use without page numbers.
+      if (el.checked) form.elements.numbers.checked = state.numbers = true;
+    }
     $('status').textContent = '';
     refresh();
   }
@@ -253,11 +249,12 @@
       state.template,
       mm && `${mm}mm`,
       `${state.pages}p`,
+      state.index && 'index',
     ].filter(Boolean).join('-') + '.pdf';
   }
 
   function download() {
-    const bytes = createPdf({ ...describe(), pages: state.pages });
+    const bytes = createPdf(describe());
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const link = Object.assign(document.createElement('a'), { href: url, download: fileName() });
     document.body.append(link);

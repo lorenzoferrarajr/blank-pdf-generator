@@ -65,16 +65,80 @@ function buildPage({ w, h, template, spacing, margin, color, thickness }) {
 }
 
 // Where the page number goes. Outer corners alternate for double-sided
-// printing: the first page is a right-hand page.
-function pageNumber({ w, h, margin, position, start }, index) {
-  const text = String(start + index);
+// printing: the first sheet side is a right-hand page. `sheetSide` is the
+// position in the whole PDF, index pages included.
+function pageNumber({ w, h, margin, position }, number, sheetSide) {
+  const text = String(number);
   const edge = Math.max(margin / 2, 6);
   const y = position.startsWith('top') ? edge : h - edge;
   if (position.endsWith('center')) return { text, x: w / 2, y, align: 'center' };
   const side = Math.max(margin, 8);
-  return index % 2 === 0
+  return sheetSide % 2 === 0
     ? { text, x: w - side, y, align: 'right' }
     : { text, x: side, y, align: 'left' };
+}
+
+// The whole PDF as a list of pages: { shapes, numbers, links }. Links are
+// tappable areas { x, y, w, h, page }, where page is a position in the list.
+// `numbers`: print page numbers; `skipFirst`: hide the first one (it still
+// counts); `index`: put index pages in front.
+function buildDocument(options) {
+  const { w, h, pages, start, numbers, skipFirst, index } = options;
+  const margin = effectiveMargin(options.template, options.margin);
+  const shapes = buildPage({ ...options, margin });
+  const rows = indexRows(options);
+  const indexPages = index ? Math.ceil(pages / rows) : 0;
+
+  const list = [];
+  for (let i = 0; i < indexPages; i++) list.push(buildIndexPage(options, i, rows, indexPages));
+  for (let i = 0; i < pages; i++) {
+    const number = pageNumber({ ...options, margin }, start + i, indexPages + i);
+    const visible = numbers && !(skipFirst && i === 0);
+    list.push({
+      shapes,
+      numbers: visible ? [number] : [],
+      // The link stays in place even where the number is hidden.
+      links: index ? [{ ...tapArea(number, w, h), page: Math.floor(i / rows) }] : [],
+    });
+  }
+  return { w, h, indexPages, pages: list };
+}
+
+// A finger-sized area around a page number, kept inside the page.
+function tapArea({ x, y, align }, w, h) {
+  const width = 16;
+  const height = 10;
+  const left = align === 'center' ? x - width / 2 : align === 'right' ? x - width + 3 : x - 3;
+  return {
+    x: Math.min(Math.max(left, 0), w - width),
+    y: Math.min(Math.max(y - height / 2, 0), h - height),
+    w: width,
+    h: height,
+  };
+}
+
+const INDEX_ROW = 8;
+const indexMargin = (margin) => Math.max(margin, 12);
+
+function indexRows({ h, margin }) {
+  return Math.floor((h - 2 * indexMargin(margin)) / INDEX_ROW + 1e-6);
+}
+
+function buildIndexPage({ w, margin, color, thickness, pages, start }, indexPage, rows, indexPages) {
+  const m = indexMargin(margin);
+  const numberRight = m + numberWidth(String(start + pages - 1));
+  const lineLeft = numberRight + 3;
+  const page = { shapes: [], numbers: [], links: [] };
+  const first = indexPage * rows;
+  for (let i = first; i < Math.min(first + rows, pages); i++) {
+    const y = m + (i - first + 1) * INDEX_ROW;
+    page.shapes.push({
+      type: 'line', x1: lineLeft, y1: y, x2: w - m, y2: y, width: THICKNESS[thickness], color: COLORS[color],
+    });
+    page.numbers.push({ text: String(start + i), x: numberRight, y: y - 2.2, align: 'right' });
+    page.links.push({ x: m - 4, y: y - INDEX_ROW, w: lineLeft - m + 4, h: INDEX_ROW, page: indexPages + i });
+  }
+  return page;
 }
 
 // Evenly spaced positions, centered between a and b so that leftovers are

@@ -1,5 +1,5 @@
-// A minimal PDF writer: just lines, dots and page numbers. The template is
-// written once and shared by every page, so 500 pages stay small.
+// A minimal PDF writer: just lines, dots, page numbers and links between
+// pages. Pages that use the same shapes share them, so 500 pages stay small.
 
 const NUMBER_SIZE = 9; // points
 const DIGIT_WIDTH = 0.556; // Helvetica digits, as a fraction of the font size
@@ -9,14 +9,14 @@ function numberWidth(text) {
   return (text.length * DIGIT_WIDTH * NUMBER_SIZE) / PT_PER_MM;
 }
 
-function createPdf({ w, h, pages, shapes, numberFor }) {
+function createPdf({ w, h, pages }) {
   const fmt = (n) => String(Number(n.toFixed(3)));
   const pt = (mm) => fmt(mm * PT_PER_MM);
   const X = pt;
   const Y = (y) => pt(h - y); // PDF counts from the bottom
   const rgb = (hex) => [1, 3, 5].map((i) => fmt(parseInt(hex.slice(i, i + 2), 16) / 255)).join(' ');
 
-  function drawShapes() {
+  function drawShapes(shapes) {
     const out = [];
     let style = '';
     for (const s of shapes) {
@@ -55,17 +55,22 @@ function createPdf({ w, h, pages, shapes, numberFor }) {
   add(''); // page tree, filled in once the pages exist
   const font = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
   const info = add('<< /Producer (Blank PDF generator) >>');
-  const background = stream(drawShapes());
 
-  const kids = [];
-  for (let i = 0; i < pages; i++) {
-    const contents = [background];
-    const number = numberFor && numberFor(i);
-    if (number) contents.push(stream(drawNumber(number)));
-    kids.push(add(
-      `<< /Type /Page /Parent 2 0 R /Contents [${contents.map((n) => `${n} 0 R`).join(' ')}] >>`));
-  }
-  objects[1] = `<< /Type /Pages /Count ${pages} /MediaBox [0 0 ${pt(w)} ${pt(h)}]`
+  // Links need the object number of their target, so reserve all pages first.
+  const kids = pages.map(() => add(''));
+  const drawLink = (link) => '<< /Type /Annot /Subtype /Link /Border [0 0 0] /F 4'
+    + ` /Rect [${X(link.x)} ${Y(link.y + link.h)} ${X(link.x + link.w)} ${Y(link.y)}]`
+    + ` /Dest [${kids[link.page]} 0 R /XYZ 0 ${pt(h)} null] >>`;
+
+  const drawn = new Map(); // shapes -> object number
+  pages.forEach(({ shapes, numbers, links }, i) => {
+    if (!drawn.has(shapes)) drawn.set(shapes, stream(drawShapes(shapes)));
+    const contents = [drawn.get(shapes)];
+    if (numbers.length) contents.push(stream(numbers.map(drawNumber).join('\n')));
+    objects[kids[i] - 1] = `<< /Type /Page /Parent 2 0 R /Contents [${contents.map((n) => `${n} 0 R`).join(' ')}]`
+      + (links.length ? ` /Annots [${links.map(drawLink).join('\n')}]` : '') + ' >>';
+  });
+  objects[1] = `<< /Type /Pages /Count ${pages.length} /MediaBox [0 0 ${pt(w)} ${pt(h)}]`
     + ` /Resources << /Font << /F1 ${font} 0 R >> >> /Kids [${kids.map((n) => `${n} 0 R`).join(' ')}] >>`;
 
   const parts = ['%PDF-1.6\n%\xe2\xe3\xcf\xd3\n'];

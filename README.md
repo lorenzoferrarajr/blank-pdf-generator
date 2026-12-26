@@ -16,12 +16,16 @@ Open `index.html` in a browser, or host the folder on any static web server.
 
 The Italian rulings repeat gaps of 7-5-7 mm (A), 7-3-7 mm (B) and 7 mm (C). They were measured from published samples of the rulings; there seems to be no public official specification and brands differ slightly. To change them, edit the `drawRigo` calls in `js/templates.js`.
 
+## Index
+
+"Add index pages" puts an index in front, with one line per page to write on. The numbers link to the pages, and the page number on each page links back to the index. Index pages are extra: they are not counted or numbered.
+
 ## Code
 
 | File | Contents |
 |---|---|
 | `js/strings.js` | All the text, ready for translation |
-| `js/templates.js` | Page sizes and the geometry of each paper, in millimeters |
+| `js/templates.js` | Page sizes, the geometry of each paper and the index, in millimeters |
 | `js/pdf.js` | Small PDF writer |
 | `js/app.js` | Form, preview, download |
 
