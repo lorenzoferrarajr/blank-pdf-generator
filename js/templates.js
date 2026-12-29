@@ -5,11 +5,31 @@
 // Shapes: { type: 'line', x1, y1, x2, y2, width, color }
 //         { type: 'dot', x, y, size, color }   (size = diameter)
 
+// Tablet screens, from the published resolution and pixels per inch, so that a
+// page shown full screen fills the display and 5 mm measures 5 mm.
+const screen = (w, h, ppi) => [(w / ppi) * 25.4, (h / ppi) * 25.4];
+const TABLETS = {
+  ipad: {
+    'ipad-pro-13': screen(2064, 2752, 264),
+    'ipad-pro-11': screen(1668, 2420, 264),
+    'ipad-air-13': screen(2048, 2732, 264),
+    'ipad-air-11': screen(1640, 2360, 264),
+    'ipad-mini-8.5': screen(1512, 2316, 326), // 2026
+    'ipad-mini-8.3': screen(1488, 2266, 326), // 2021 and 2024
+  },
+  viwoods: {
+    aipaper: screen(1920, 2560, 300), // AiPaper and AiPaper Pro
+    'aipaper-mini': screen(1440, 1920, 292), // AiPaper Mini and AiPaper Go
+  },
+};
+
 const SIZES = {
   letter: [215.9, 279.4],
   'half-letter': [139.7, 215.9],
   a4: [210, 297],
   a5: [148, 210],
+  ...TABLETS.ipad,
+  ...TABLETS.viwoods,
 };
 
 const COLORS = { gray: '#b5b5b5', blue: '#8fb0d8', black: '#000000' };

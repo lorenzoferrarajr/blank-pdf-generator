@@ -167,6 +167,20 @@
     }
   }
 
+  function buildTabletPicker() {
+    for (const [group, sizes] of Object.entries(TABLETS)) {
+      const heading = Object.assign(document.createElement('h3'), { textContent: T.tablets[group] });
+      const tiles = Object.assign(document.createElement('div'), { className: 'tiles' });
+      for (const id of Object.keys(sizes)) {
+        const tile = Object.assign(document.createElement('label'), { className: 'tile' });
+        const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'size', value: id });
+        tile.append(input, Object.assign(document.createElement('span'), { className: 'tile-name', textContent: T.sizes[id] }));
+        tiles.append(tile);
+      }
+      $('tablets').append(heading, tiles);
+    }
+  }
+
   function fillControls() {
     for (const key of ['template', 'size', 'orientation', 'color', 'thickness']) form.elements[key].value = state[key];
     form.elements.margin.value = String(state.margin);
@@ -279,6 +293,7 @@
   // ---------- Start ----------
 
   buildTemplatePicker();
+  buildTabletPicker();
   fillControls();
   drawThumbnails();
   refresh();

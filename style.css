@@ -75,6 +75,10 @@ h3 { margin: 0 0 6px; font-size: 0.875rem; font-weight: 400; color: var(--muted)
 .tile:has(:checked) { border-color: var(--accent); background: var(--tint); box-shadow: 0 0 0 1px var(--accent); }
 .tile:has(:checked) .tile-name { font-weight: 600; }
 
+#tablets h3 { margin-top: 12px; }
+#tablets .tiles { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+#tablets .tile { justify-content: center; min-height: 40px; padding: 5px; text-align: center; }
+
 /* Radios stay focusable and readable by screen readers. */
 .tile input, .segments input { position: absolute; opacity: 0; pointer-events: none; }
 

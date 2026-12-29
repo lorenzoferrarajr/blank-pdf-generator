@@ -16,6 +16,14 @@ Open `index.html` in a browser, or host the folder on any static web server.
 
 The Italian rulings repeat gaps of 7-5-7 mm (A), 7-3-7 mm (B) and 7 mm (C). They were measured from published samples of the rulings; there seems to be no public official specification and brands differ slightly. To change them, edit the `drawRigo` calls in `js/templates.js`.
 
+## Page sizes
+
+- **Paper:** A4, A5, Letter, Half Letter
+- **iPad:** Pro and Air (13″ and 11″), mini (8.5″ from 2026, and the earlier 8.3″)
+- **ViWoods:** AiPaper and AiPaper Pro (10.65″), AiPaper Mini and AiPaper Go (8.2″); each pair has the same screen
+
+Tablet pages match the physical screen, so measurements are exact when a page fills the whole display. App toolbars can make it smaller. To add a tablet, add its resolution and pixels per inch to `TABLETS` in `js/templates.js`, and its name in `js/strings.js`.
+
 ## Cover and index
 
 "Add cover page" starts the PDF with a blank page.
